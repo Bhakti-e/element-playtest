@@ -60,21 +60,26 @@ for(const x of [-3.7,3.7])for(const z of [-24,-27]){box(x,.47,z,.31,.93,.31,'woo
 label('PROFESSOR SEN',0,2.2,-26.2,undefined,undefined,2.5);
 const professor=new T.Group();professor.position.set(.8,.40,-26);scene.add(professor);
 for(const [y,r,col] of [[.25,.32,0xe4f2d9],[.84,.23,0x8e5b4e],[1.00,.192,0xddd7c8]]){const o=new T.Mesh(new T.SphereGeometry(r,18,14),material(col));o.position.y=y;professor.add(o);}
-let iron,mixer;
-new GLTFLoader().load('Fe.glb',data=>{iron=data.scene;iron.scale.setScalar(.54);iron.position.set(-1.8,0,-3.2);iron.rotation.y=.7;scene.add(iron);if(data.animations.length){mixer=new T.AnimationMixer(iron);mixer.clipAction(data.animations[0]).play();}},undefined,()=>{const buddy=sphere(-1.8,.52,-3.2,.38,mats.teal);buddy.name='Fallback iron guide';});
 const locals=[
  {x:-1.8,z:-3.2,reply:"Fe: To open the lab door, bridge the contacts with something that conducts electricity. I'm staying here with the lab equipment."},
  {x:1.53,z:-11.2,reply:"Ne: I'm a gas. I move with the air, but the route ahead is too narrow for a solid. Try the duct."},
  {x:-1.53,z:-18.4,reply:"C: I'm graphite, the form of carbon in pencil cores. If you need a visible mark, I can show you how."}
 ];
+const critterMixers=[];
 for(const [i,n] of locals.entries()){
- if(i===0) continue;
- const m=material(i===1?0xffa364:0x9799cf);
- sphere(n.x,.49,n.z,.25,m);
- sphere(n.x-.12,.20,n.z,.094,m);sphere(n.x+.12,.20,n.z,.094,m);
- label(i===1?'Ne · TALK':'C · TALK',n.x,1.05,n.z+.03,undefined,undefined,.86);
+ const sym=['Fe','Ne','C'][i];
+ new GLTFLoader().load('mascots/'+sym+'.glb',asset=>{
+  const local=asset.scene;
+  local.name=sym+' resident';local.position.set(n.x,0,n.z);
+  local.scale.setScalar(.55);local.rotation.y=i===1?-.34:.48;scene.add(local);
+  if(asset.animations.length){
+   const mix=new T.AnimationMixer(local);
+   mix.clipAction(asset.animations[0]).play();
+   critterMixers.push(mix);
+  }
+ },undefined,()=>sphere(n.x,.42,n.z,.23,material(forms[sym].color)));
+ label(sym+' · TALK',n.x,1.29,n.z+.12,undefined,undefined,.90);
 }
-label('Fe · TALK',-1.8,1.28,-3.1,undefined,undefined,.88);
 let used=new Set(), expires=0, starting='Fe', seconds=-1;
 const SHIFT_MS=28000;
 let pos=new T.Vector3(0,0,0),yaw=0,pitch=0,keys=new Set(),form='Fe',stage=0,live=false,finished=false,last=performance.now(),notice=0;
@@ -171,7 +176,7 @@ function frame(now){
  for(const [i,g] of gates.entries())g.mesh.position.y=T.MathUtils.lerp(g.mesh.position.y,i<stage?4.2:1.28,dt*5);
  for(const o of scene.children)if(o.userData.gate)o.position.y=o.userData.gate.mesh.position.y-.01;
  camera.position.set(pos.x,form==='Ne'?.80:.64,pos.z);camera.rotation.set(pitch,yaw,0,'YXZ');
- if(mixer)mixer.update(dt*.8);
+ for(const mixer of critterMixers)mixer.update(dt*.55);
  renderer.render(scene,camera);requestAnimationFrame(frame);
 }
 ui();$('start').showModal();requestAnimationFrame(frame);
