@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 const $=id=>document.getElementById(id);
 const forms={
  Fe:{name:'Iron',fact:'Solid metal Â· conducts electricity',ability:'Close a circuit with your conductive form.',color:0xc1cbd0},
@@ -8,17 +9,24 @@ const forms={
 };
 const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
-$('world').append(renderer.domElement);const scene=new T.Scene();scene.background=new T.Color(0xa2b8ac);scene.fog=new T.FogExp2(0xa2b8ac,.022);
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+$('world').append(renderer.domElement);const scene=new T.Scene();scene.background=new T.Color(0xc7e9fa);scene.fog=new T.FogExp2(0xc7e9fa,.014);
 const camera=new T.PerspectiveCamera(64,1,.035,85);camera.rotation.order='YXZ';
-scene.add(new T.HemisphereLight(0xd8f6e7,0x4d3340,2.1));
-const sun=new T.DirectionalLight(0xffe0ac,3.2);sun.position.set(-8,12,1);sun.target.position.set(0,0,-12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-18,right:18,top:24,bottom:-24,near:1,far:55});sun.shadow.normalBias=.038;scene.add(sun,sun.target);
-const palette={plaster:0x66857e,trim:0x243b3d,wood:0xaa784e,tile:0xbfc5aa,rust:0xb66c40,gold:0xf6c367,teal:0x72d1b5,floor:0x526764,green:0x365b42};
+scene.add(new T.HemisphereLight(0xf1fcff,0xe6b5bb,2.65));
+const fill=new T.DirectionalLight(0xcfe6ff,.72);fill.position.set(5,5,-7);scene.add(fill);
+const sun=new T.DirectionalLight(0xffe3ba,2.15);sun.position.set(-8,12,1);sun.target.position.set(0,0,-12);sun.castShadow=true;sun.shadow.intensity=.34;sun.shadow.radius=3;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-18,right:18,top:24,bottom:-24,near:1,far:55});sun.shadow.normalBias=.038;scene.add(sun,sun.target);
+const palette={plaster:0x9acbd0,trim:0x5b779b,wood:0xdaab87,tile:0xf0e7c9,rust:0xe69181,gold:0xffcd82,teal:0x63bba9,floor:0x8eabc2,green:0x74ad77};
 const material=(color,metalness=0)=>new T.MeshStandardMaterial({color,metalness,roughness:.64});
 const mats=Object.fromEntries(Object.entries(palette).map(([k,v])=>[k,material(v)]));
 const solid=[];
+const geoCache=new Map();
 function box(x,y,z,w,h,d,m,block=false){
- const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),typeof m==='string'?mats[m]:m);
+ const id=[w,h,d].join(',');
+ if(!geoCache.has(id)){
+   const radius=Math.min(.105,w*.20,h*.20,d*.20);
+   geoCache.set(id,(h>.048&&w>.08&&d>.08)?new RoundedBoxGeometry(w,h,d,2,radius):new T.BoxGeometry(w,h,d));
+ }
+ const mesh=new T.Mesh(geoCache.get(id),typeof m==='string'?mats[m]:m);
  mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
  if(block)solid.push([x-w/2,x+w/2,z-d/2,z+d/2]);
  return mesh;
@@ -59,7 +67,7 @@ box(0,.19,-25.8,5,.38,3,'wood');
 for(const x of [-3.7,3.7])for(const z of [-24,-27]){box(x,.47,z,.31,.93,.31,'wood');sphere(x,1.45,z,.79,mats.green);sphere(x+.29,1.72,z+.1,.49,mats.green);}
 label('PROFESSOR SEN',0,2.2,-26.2,undefined,undefined,2.5);
 const professor=new T.Group();professor.position.set(.8,.40,-26);scene.add(professor);
-for(const [y,r,col] of [[.25,.32,0xe4f2d9],[.84,.23,0x8e5b4e],[1.00,.192,0xddd7c8]]){const o=new T.Mesh(new T.SphereGeometry(r,18,14),material(col));o.position.y=y;professor.add(o);}
+for(const [y,r,col] of [[.25,.32,0xf2e9ff],[.84,.23,0xbc8b71],[1.00,.192,0xe2cddf]]){const o=new T.Mesh(new T.SphereGeometry(r,18,14),material(col));o.position.y=y;professor.add(o);}
 const locals=[
  {x:-1.8,z:-3.2,reply:"Fe: To open the lab door, bridge the contacts with something that conducts electricity. I'm staying here with the lab equipment."},
  {x:1.53,z:-11.2,reply:"Ne: I'm a gas. I move with the air, but the route ahead is too narrow for a solid. Try the duct."},
@@ -80,6 +88,22 @@ for(const [i,n] of locals.entries()){
  },undefined,()=>sphere(n.x,.42,n.z,.23,material(forms[sym].color)));
  label(sym+' · TALK',n.x,1.29,n.z+.12,undefined,undefined,.90);
 }
+for(const side of [-1,1]){
+ for(const z of [-4,-11,-17]){
+  sphere(side*4.61,1.91,z,.117,mats.gold);
+  sphere(side*4.66,1.65,z-.19,.092,mats.teal);
+ }
+ for(const z of [-23.4,-27]){
+  box(side*4.64,.22,z,.25,.46,3.7,'wood',true);
+  for(let j=0;j<3;j++){
+   const y=.40+(j%2)*.17;
+   sphere(side*(3.3+j*.46),y,z-.35+j*.30,.22,mats.green);
+   sphere(side*(3.3+j*.46),y+.19,z-.35+j*.30,.081,j%2?mats.rust:mats.gold);
+  }
+ }
+}
+box(0,.32,-28.45,9.35,.64,.30,'wood',true);
+for(let x=-4.5;x<=4.5;x+=.90)box(x,.55,-28.42,.14,.74,.18,'trim');
 let used=new Set(), expires=0, starting='Fe', seconds=-1;
 const SHIFT_MS=28000;
 let pos=new T.Vector3(0,0,0),yaw=0,pitch=0,keys=new Set(),form='Fe',stage=0,live=false,finished=false,last=performance.now(),notice=0;
@@ -164,7 +188,12 @@ function frame(now){
  if(live&&!finished&&!$('cards').open){
  const f=Number(keys.has('ArrowUp'))-Number(keys.has('ArrowDown')),s=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'));
  if(f||s){const speed=3.4*dt/Math.hypot(f,s);const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed;
- if(allowed(pos.x+dx,pos.z))pos.x+=dx;if(allowed(pos.x,pos.z+dz))pos.z+=dz;}
+ const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.10));
+ for(let i=0;i<n;i++){
+   if(allowed(pos.x+dx/n,pos.z))pos.x+=dx/n;
+   if(allowed(pos.x,pos.z+dz/n))pos.z+=dz/n;
+ }
+ if(!Number.isFinite(pos.x)||!Number.isFinite(pos.z))fail('You returned safely to the lab boundary.');}
  }
  if(live&&!finished&&expires&&now>=expires){
   expires=0;form=starting;
