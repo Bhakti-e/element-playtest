@@ -7,14 +7,15 @@ const forms={
  Ne:{name:'Neon',fact:'Gas Â· can flow through small openings',ability:'Slip through the narrow air duct.',color:0xffa364},
  C:{name:'Carbon',fact:'Graphite form Â· solid and soft',ability:'Leave a visible mark to guide the scientist.',color:0xa7a9df}
 };
-const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+const phone=matchMedia('(pointer:coarse)').matches || Math.min(innerWidth,innerHeight)<540;
+const renderer=new T.WebGLRenderer({antialias:!phone,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,phone?1.25:1.65));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 $('world').append(renderer.domElement);const scene=new T.Scene();scene.background=new T.Color(0xc7e9fa);scene.fog=new T.FogExp2(0xc7e9fa,.014);
 const camera=new T.PerspectiveCamera(64,1,.035,85);camera.rotation.order='YXZ';
 scene.add(new T.HemisphereLight(0xf1fcff,0xe6b5bb,2.65));
 const fill=new T.DirectionalLight(0xcfe6ff,.72);fill.position.set(5,5,-7);scene.add(fill);
-const sun=new T.DirectionalLight(0xffe3ba,2.15);sun.position.set(-8,12,1);sun.target.position.set(0,0,-12);sun.castShadow=true;sun.shadow.intensity=.34;sun.shadow.radius=3;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-18,right:18,top:24,bottom:-24,near:1,far:55});sun.shadow.normalBias=.038;scene.add(sun,sun.target);
+const sun=new T.DirectionalLight(0xffe3ba,2.15);sun.position.set(-8,12,1);sun.target.position.set(0,0,-12);sun.castShadow=true;sun.shadow.intensity=.34;sun.shadow.radius=3;sun.shadow.mapSize.set(phone?512:1024,phone?512:1024);Object.assign(sun.shadow.camera,{left:-18,right:18,top:24,bottom:-24,near:1,far:55});sun.shadow.normalBias=.038;scene.add(sun,sun.target);
 const palette={plaster:0x9acbd0,trim:0x5b779b,wood:0xdaab87,tile:0xf0e7c9,rust:0xe69181,gold:0xffcd82,teal:0x63bba9,floor:0x8eabc2,green:0x74ad77};
 const material=(color,metalness=0)=>new T.MeshStandardMaterial({color,metalness,roughness:.64});
 const mats=Object.fromEntries(Object.entries(palette).map(([k,v])=>[k,material(v)]));
@@ -165,7 +166,7 @@ addEventListener('keydown',e=>{if(!live||finished)return;const k=key(e);
  if(k.toLowerCase()==='r'&&!e.repeat){fail('You chose to restart.');return;}
  if(['w','f','e'].includes(k.toLowerCase())&&!e.repeat){if(k.toLowerCase()==='f')interact();else watch();e.preventDefault();return;}
  if(k.startsWith('Arrow')&&!$('cards').open){keys.add(k);e.preventDefault();}
-});addEventListener('keyup',e=>keys.delete(key(e)));addEventListener('blur',()=>keys.clear());
+});addEventListener('keyup',e=>keys.delete(key(e)));addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();drag=null;}});
 for(const btn of document.querySelectorAll('[data-key]')){
  const k=btn.dataset.key;
  btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);keys.add(k);};
@@ -181,8 +182,15 @@ function allowed(x,z){
  if(solid.some(([a,b,c,d])=>x>a-.16&&x<b+.16&&z>c-.16&&z<d+.16))return false;
  return !gates.some((g,i)=>i>=stage&&Math.abs(z-g.z)<.38);
 }
-function size(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
-addEventListener('resize',size);size();
+function size(){
+ const v=window.visualViewport;
+ const w=Math.floor(v?.width||innerWidth),h=Math.floor(v?.height||innerHeight);
+ if(w<2||h<2)return;
+ renderer.setSize(w,h);camera.aspect=w/h;
+ camera.fov=camera.aspect<.78?Math.min(85,64+(.78-camera.aspect)*52):64;
+ camera.updateProjectionMatrix();
+}
+addEventListener('resize',size);window.visualViewport?.addEventListener('resize',size);size();
 function frame(now){
  const dt=Math.min(.09,(now-last)/1000);last=now;
  if(live&&!finished&&!$('cards').open){
