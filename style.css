@@ -43,3 +43,5 @@ dialog{max-width:calc(100% - var(--pad-left) - var(--pad-right));max-height:calc
 .rotate-icon i{width:54px;height:31px;border:2px solid #a6ffda;border-radius:7px;transform:rotate(-12deg);position:relative;}
 .rotate-icon i:after{content:'';position:absolute;right:4px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:#ffcf80;}
 body.rotation-required dialog:not(#rotate){visibility:hidden;}
+
+#sideways{min-height:48px;background:#21554a}#rotate-help{color:#cae7da;font-size:.80rem;margin-bottom:0}#sideways:disabled{opacity:.55}

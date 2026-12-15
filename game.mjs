@@ -295,6 +295,21 @@ function rotatePrompt(){
  }
 }
 $('rotate').addEventListener('cancel',e=>e.preventDefault());
+const orientationFallback='This browser did not switch the screen. Turn on Auto-rotate, then turn your phone sideways. If you opened it inside a chat app, open the link in your phone browser.';
+$('sideways').addEventListener('click',async()=>{
+ const btn=$('sideways'),help=$('rotate-help');
+ btn.disabled=true;
+ try{
+  const root=document.documentElement;
+  if(!document.fullscreenElement&&root.requestFullscreen)await root.requestFullscreen();
+  if(screen.orientation?.lock)await screen.orientation.lock('landscape');
+  else if(portrait.matches)throw Error('orientation unavailable');
+  rotatePrompt();help.textContent=portrait.matches?'If the screen stays upright, turn the phone sideways with Auto-rotate on.':'';
+ }catch{
+  help.textContent=orientationFallback;
+ }finally{btn.disabled=false;}
+});
+document.addEventListener('fullscreenchange',rotatePrompt);
 portrait.addEventListener('change',rotatePrompt);
 coarse.addEventListener('change',rotatePrompt);
 addEventListener('resize',rotatePrompt);
