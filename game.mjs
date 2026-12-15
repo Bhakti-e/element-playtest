@@ -3,9 +3,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 const $=id=>document.getElementById(id);
 const forms={
- Fe:{name:'Iron',fact:'Solid metal Â· conducts electricity',ability:'Iron is a solid metal. You can cross on foot.',color:0xc1cbd0},
- Ne:{name:'Neon',fact:'Gas Â· can flow through small openings',ability:'Use a moving air current at the street vent.',color:0xffa364},
- C:{name:'Carbon',fact:'Graphite form Â· solid and soft',ability:'Graphite can leave marks. You can cross on foot.',color:0xa7a9df}
+ Fe:{name:'Iron',fact:'Solid metal · conducts electricity',ability:'Iron is a solid metal. You can cross on foot.',color:0xc1cbd0},
+ Ne:{name:'Neon',fact:'Gas · can flow through small openings',ability:'Use a moving air current at the street vent.',color:0xffa364},
+ C:{name:'Carbon',fact:'Graphite form · solid and soft',ability:'Graphite can leave marks. You can cross on foot.',color:0xa7a9df}
 };
 const phone=matchMedia('(pointer:coarse)').matches || Math.min(innerWidth,innerHeight)<540;
 const renderer=new T.WebGLRenderer({antialias:!phone,alpha:false,powerPreference:'high-performance'});
