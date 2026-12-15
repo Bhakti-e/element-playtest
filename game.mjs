@@ -119,7 +119,10 @@ for(let i=0;i<3;i++)box(0,.019,-26-i*1.32,.20,.026,.36,'gold');
 box(-3.48,.16,-30.18,1.24,.28,1.12,'trim');
 for(let i=0;i<6;i++)box(-3.91+i*.17,.311,-30.17,.063,.018,.82,'teal');
 label('AIR VENT',-3.48,1.03,-30.23,undefined,undefined,1.55);
-label('PARK RESEARCH KIOSK',.90,2.45,-45.1,undefined,undefined,3.56);
+label('PARK RESEARCH KIOSK',.90,2.47,-43.99,undefined,undefined,3.56);
+box(-1.57,.50,-41.67,.10,1.0,.10,'trim',true);
+label('PROF. SEN  /  TALK',-1.57,1.00,-41.57,'#163936','#efffd8',2.26);
+label('PROFESSOR SEN',.60,1.65,-43.62,'#163936','#efffd8',1.24);
 box(.90,2.47,-45.47,4.54,.22,2.65,'wood');box(.9,.42,-45.4,4.16,.80,2.25,'wood');
 for(const x of [-1.07,2.87])for(const z of [-44.37,-46.43])box(x,1.31,z,.16,2.49,.16,'trim');
 const professor=new T.Group();professor.position.set(.60,.02,-44);scene.add(professor);
@@ -152,7 +155,7 @@ for(let i=0;i<3;i++){
 let route='school', hitUntil=0, bumps=0, ventUsed=false, travelled=false;
 function currentArea(z){return z>-7.1?0:z>-15?1:z>-24?2:z>-37.7?3:4;}
 const areaNames=['01 · CLASSROOM','02 · LOCKER HALL','03 · SCHOOL GARDEN','04 · W 79TH STREET','05 · PARK KIOSK'];
-const objectives=['Leave the classroom through the open doorway.','Follow the locker hall to the school exit.','Explore the garden and find the street crossing.','Cross the street. Watch the giant footsteps or use the air vent.','Find Professor Sen under the park kiosk.'];
+const objectives=['Leave the classroom through the open doorway.','Follow the locker hall to the school exit.','Explore the garden and find the street crossing.','Cross the street. Watch the giant footsteps or use the air vent.','Walk up to Professor Sen at the kiosk, then tap Interact.'];
 function updateCrossing(now){
  const t=now/1000;
  for(const w of walkers){
