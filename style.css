@@ -34,3 +34,12 @@ dialog{max-width:calc(100% - var(--pad-left) - var(--pad-right));max-height:calc
  .move{grid-template-columns:repeat(3,44px)}.move button{height:44px;min-height:44px}
  .shortcuts{grid-template-columns:minmax(73px,1fr)}.profile{bottom:108px}
 }
+
+#rotate{width:min(87vw,420px);text-align:center;padding:clamp(19px,6vw,42px);background:#102724;color:#eefcf6;}
+#rotate::backdrop{background:#102724;backdrop-filter:none}
+#rotate h2{margin:.6em 0 .35em;font-size:clamp(1.25rem,6vw,1.85rem);line-height:1.14}
+#rotate p{font-size:.9rem}
+.rotate-icon{height:60px;display:grid;place-items:center;margin:0 auto 10px}
+.rotate-icon i{width:54px;height:31px;border:2px solid #a6ffda;border-radius:7px;transform:rotate(-12deg);position:relative;}
+.rotate-icon i:after{content:'';position:absolute;right:4px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:#ffcf80;}
+body.rotation-required dialog:not(#rotate){visibility:hidden;}

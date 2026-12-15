@@ -160,7 +160,7 @@ function updateCrossing(now){
   w.g.position.x=Math.sin(phase)*4.35;
   w.g.rotation.y=Math.cos(phase)>0?Math.PI/2:-Math.PI/2;
   for(const [i,f] of w.feet.entries()){f.position.z=Math.sin(t*7+i*Math.PI)*.27;f.position.y=.13+.13*Math.max(0,Math.sin(t*7+i*Math.PI));}
-  if(live&&!finished&&!$('cards').open&&now>hitUntil&&Math.abs(pos.z-w.z)<.45&&Math.abs(pos.x-w.g.position.x)<.51){
+  if(live&&!finished&&!$('cards').open&&!$('rotate').open&&now>hitUntil&&Math.abs(pos.z-w.z)<.45&&Math.abs(pos.x-w.g.position.x)<.51){
    bumps++;hitUntil=now+1450;pos.z=-30.0;pos.x=Math.min(4.4,Math.max(-4.4,pos.x));keys.clear();
    show('A footstep knocked you back to the curb. Wait for a gap or use the vent.');
   }
@@ -254,7 +254,7 @@ function size(){
 addEventListener('resize',size);window.visualViewport?.addEventListener('resize',size);size();
 function frame(now){
  const dt=Math.min(.09,(now-last)/1000);last=now;
- if(live&&!finished&&!$('cards').open){
+ if(live&&!finished&&!$('cards').open&&!$('rotate').open){
  const f=Number(keys.has('ArrowUp'))-Number(keys.has('ArrowDown')),s=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'));
  if(f||s){const speed=3.4*dt/Math.hypot(f,s);const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed;
  const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.10));
@@ -264,12 +264,12 @@ function frame(now){
  }
  if(!Number.isFinite(pos.x)||!Number.isFinite(pos.z))fail('You returned safely to the lab boundary.');}
  }
- if(live&&!finished&&expires&&now>=expires){
+ if(live&&!finished&&!$('rotate').open&&expires&&now>=expires){
   expires=0;form=starting;
   if($('cards').open)$('cards').close();
   ui();show('Shift expired. You returned to '+forms[form].name+'.');
  }
- if(live&&!finished)updateTime();
+ if(live&&!finished&&!$('rotate').open)updateTime();
  if(notice&&now>notice){$('msg').textContent='';notice=0;}
  const next=currentArea(pos.z);
  if(stage!==next){stage=next;ui();$('goal').textContent=objectives[stage];}
@@ -280,4 +280,22 @@ function frame(now){
  for(const mixer of critterMixers)mixer.update(dt*.55);
  renderer.render(scene,camera);requestAnimationFrame(frame);
 }
-ui();$('start').showModal();requestAnimationFrame(frame);
+let pausedAt=0;
+const portrait=matchMedia('(orientation: portrait)');
+const coarse=matchMedia('(any-pointer: coarse)');
+function rotatePrompt(){
+ const r=$('rotate');
+ const needed=(coarse.matches||navigator.maxTouchPoints>0)&&portrait.matches;
+ document.body.classList.toggle('rotation-required',needed);
+ if(needed&&!r.open){
+  pausedAt=performance.now();keys.clear();drag=null;r.showModal();
+ }else if(!needed&&r.open){
+  if(expires&&pausedAt)expires+=performance.now()-pausedAt;
+  pausedAt=0;r.close();
+ }
+}
+$('rotate').addEventListener('cancel',e=>e.preventDefault());
+portrait.addEventListener('change',rotatePrompt);
+coarse.addEventListener('change',rotatePrompt);
+addEventListener('resize',rotatePrompt);
+ui();$('start').showModal();rotatePrompt();requestAnimationFrame(frame);
