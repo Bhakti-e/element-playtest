@@ -202,7 +202,7 @@ function interact(){
  if(!live||$('cards').open||finished)return;
  if(Math.hypot(pos.x-.60,pos.z+44)<2.2){
   if(!travelled){show('Meet Professor Sen by following the street and garden path.');return;}
-  finished=true;keys.clear();$('intro').textContent='Professor Sen got you back to human form. You reached her '+(ventUsed?'by catching the vent’s airflow.':'by finding a gap between footsteps.')+(bumps?' A few big footsteps did not stop you.':' Great timing.');$('begin').textContent='Play again';$('start').showModal();return;
+  finished=true;keys.clear();$('start-kicker').textContent='ADVENTURE COMPLETE';$('start-title').textContent='You’re human again!';$('start-title').classList.add('win-title');$('intro').textContent='Professor Sen got you back to human form. You reached her '+(ventUsed?'by catching the vent’s airflow.':'by finding a gap between footsteps.')+(bumps?' A few big footsteps did not stop you.':' Great timing.');$('begin').textContent='Play again';$('start').showModal();return;
  }
  if(Math.hypot(pos.x+3.48,pos.z+30.18)<1.6){
   if(form!=='Ne'){show('Air rushes out of this vent. A gas form could go with the airflow.');return;}
@@ -222,7 +222,7 @@ for(const [sym,data] of Object.entries(forms)){
  o.innerHTML=sym+' · '+data.name+'<em></em><small>'+data.fact+'. '+data.ability+'</small>';
  o.onclick=()=>{if(used.has(sym))return;used.add(sym);form=sym;expires=performance.now()+SHIFT_MS;$('cards').close();ui();show('Shifted to '+data.name+'. This shift is available once per run.');};$('forms').append(o);
 }
-$('begin').onclick=()=>{$('start').close();live=true;reset();};
+$('begin').onclick=()=>{$('start').close();$('start-kicker').textContent='A CHEMISTRY ADVENTURE';$('start-title').innerHTML='Element<span>.</span>';$('start-title').classList.remove('win-title');live=true;reset();};
 $('restart').onclick=()=>fail('You chose to restart.');$('close').onclick=()=>$('cards').close();$('watch').onclick=watch;$('interact').onclick=interact;
 const map={i:'ArrowUp',j:'ArrowLeft',k:'ArrowDown',l:'ArrowRight'};
 function key(e){return map[e.key.toLowerCase()]||e.key;}
