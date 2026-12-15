@@ -3,9 +3,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 const $=id=>document.getElementById(id);
 const forms={
- Fe:{name:'Iron',fact:'Solid metal Â· conducts electricity',ability:'Close a circuit with your conductive form.',color:0xc1cbd0},
- Ne:{name:'Neon',fact:'Gas Â· can flow through small openings',ability:'Slip through the narrow air duct.',color:0xffa364},
- C:{name:'Carbon',fact:'Graphite form Â· solid and soft',ability:'Leave a visible mark to guide the scientist.',color:0xa7a9df}
+ Fe:{name:'Iron',fact:'Solid metal Â· conducts electricity',ability:'Iron is a solid metal. You can cross on foot.',color:0xc1cbd0},
+ Ne:{name:'Neon',fact:'Gas Â· can flow through small openings',ability:'Use a moving air current at the street vent.',color:0xffa364},
+ C:{name:'Carbon',fact:'Graphite form Â· solid and soft',ability:'Graphite can leave marks. You can cross on foot.',color:0xa7a9df}
 };
 const phone=matchMedia('(pointer:coarse)').matches || Math.min(innerWidth,innerHeight)<540;
 const renderer=new T.WebGLRenderer({antialias:!phone,alpha:false,powerPreference:'high-performance'});
@@ -41,74 +41,135 @@ function label(str,x,y,z,bg='#163936',fg='#ebfff6',w=2.6){
  const o=new T.Mesh(new T.PlaneGeometry(w,w*.225),new T.MeshBasicMaterial({map:tx,side:T.DoubleSide}));o.position.set(x,y,z);scene.add(o);return o;
 }
 function sphere(x,y,z,r,m){const o=new T.Mesh(new T.SphereGeometry(r,15,10),m);o.castShadow=true;o.position.set(x,y,z);scene.add(o);return o;}
-box(0,-.12,-12,14,.24,37,'floor');
-for(let z=2;z>=-25;z-=2)for(let x=-4;x<=4;x+=2) box(x,-.018,z,1.96,.04,1.96,(x+z)%4===0?'tile':'plaster');
-for(const x of [-4.9,4.9]){box(x,1.6,-10,.34,3.2,25,'plaster',true);box(x,.18,-10,.4,.31,25,'trim'); for(let z=1;z>-22;z-=4){box(x,1.6,z,.46,3.2,.2,'trim');}}
-box(0,1.6,2.5,10,3.2,.35,'plaster',true);
-for(const z of [-1,-10,-18])lamp(0,z,0xb3ffe1);
-label('CHEMISTRY LAB  /  01',0,2.53,2.3,undefined,undefined,3).rotation.y=Math.PI;
-for(const x of [-3.5,3.5])for(const z of [-2,-5,-11,-16]){
- box(x,.55,z,1.45,1.10,1.8,'wood',true);box(x,1.13,z,1.59,.12,1.96,'trim');
- for(let j=0;j<3;j++){const m=material([0xe3a684,0x9fead4,0xeddb90][j]);sphere(x-.38+j*.37,1.38,z,.124,m);box(x-.38+j*.37,1.49,z,.09,.17,.09,'tile');}
+// School: open classroom door, then a separate hallway with its own furnishings.
+const stucco=material(0xf1d7ad), pavement=material(0xb6b0a6), tarmac=material(0x526477);
+const white=material(0xf7e9ce),grass=material(0x8cbf7f), pink=material(0xe5949f), amber=material(0xf3b04b);
+box(0,-.15,-3,10,.28,12,'floor');
+box(0,-.15,-10.5,9,.28,9,'plaster');
+box(0,-.15,-19,16,.28,10,grass);
+box(0,-.15,-37,26,.28,32,pavement);
+box(0,-.13,-34.4,24,.19,5.6,tarmac);
+box(0,.055,-30.9,24,.13,1,pavement);box(0,.055,-37.4,24,.13,1,pavement);
+box(0,.025,-18.8,3.5,.05,9,pavement);
+for(let i=-4;i<=4;i++)box(i*.44,.004,-34.4,.22,.035,5.25,white);
+for(const z of [0,-3,-6])for(let x=-4;x<=4;x+=2)box(x,-.018,z,1.96,.04,2.96,(x+z)%4===0?'tile':'plaster');
+for(const x of [-4.9,4.9]){
+ box(x,1.7,-2.5,.26,3.4,10,stucco,true);box(x,.20,-2.5,.4,.29,10,'trim');
 }
-for(let z=-2;z>=-23;z-=1.35)box(0,.015,z,.095,.025,.64,'teal');
-const gates=[
- {z:-7,need:'Fe',sign:'01  /  CIRCUIT',hint:'The contacts need a solid conductor. Try iron.',done:'Circuit closed. Take the passage to the air duct.',objective:'Enter the air duct as a gas.'},
- {z:-14,need:'Ne',sign:'02  /  AIR DUCT',hint:'That grille is narrow. Which form can flow with air?',done:'You slipped through the duct. The courtyard is just ahead.',objective:'Use graphite to mark the sign for the scientist.'},
- {z:-21,need:'C',sign:'03  /  FIELD SIGN',hint:'You need a solid that can leave a visible mark. Try graphite.',done:'Professor Sen sees the mark. Walk up and talk to her.',objective:'Reach Professor Sen.'}
-];
-for(const [i,g] of gates.entries()){
- for(const x of [-3.1,3.1]) box(x,1.45,g.z,3.6,2.9,.22,'plaster',true);
- box(0,2.78,g.z,2.55,.39,.28,'trim');
- g.mesh=box(0,1.28,g.z,2.54,2.55,.2,i===1?'teal':'trim');
- for(let j=-2;j<=2;j++)box(j*.51,1.27,g.z+.13,.06,2.26,.04,'gold').userData.gate=g;
- label(g.sign,0,2.68,g.z+.20,undefined,undefined,2.4);
+box(0,1.68,2.5,10,3.4,.24,stucco,true);
+box(0,3.40,-2.5,10,.23,10,white);
+box(0,3.45,-11,9,.18,8.9,white);
+for(const x of [-3.2,3.2])box(x,1.7,-7.3,3.7,3.4,.30,stucco,true);
+box(0,2.87,-7.3,2.75,1.07,.30,'trim');
+label('CLASSROOM  /  8B',0,2.67,-7.12,undefined,undefined,2.45);
+box(0,1.84,2.28,4.8,1.40,.10,'trim');label('SCIENCE  •  ROOM 8B',0,1.92,2.21,undefined,undefined,3.75).rotation.y=Math.PI;
+box(0,.82,1.3,2.3,.19,.78,'wood',true);
+for(const x of [-2.9,2.9])for(const z of [-1.3,-3.7,-5.9]){
+ box(x,.94,z,1.7,.14,1.16,'wood',true);
+ for(const x2 of [-.68,.68])for(const z2 of [-.44,.44])box(x+x2,.43,z+z2,.10,.88,.10,'trim');
+ box(x,.52,z+.89,.75,.12,.68,'teal',true);box(x,1.01,z+1.18,.75,.55,.11,'teal');
+ box(x-.34,1.04,z,.40,.075,.34,pink);box(x+.35,1.04,z,.37,.075,.31,amber);
 }
-box(0,.19,-25.8,5,.38,3,'wood');
-for(const x of [-3.7,3.7])for(const z of [-24,-27]){box(x,.47,z,.31,.93,.31,'wood');sphere(x,1.45,z,.79,mats.green);sphere(x+.29,1.72,z+.1,.49,mats.green);}
-label('PROFESSOR SEN',0,2.2,-26.2,undefined,undefined,2.5);
-const professor=new T.Group();professor.position.set(.8,.40,-26);scene.add(professor);
-for(const [y,r,col] of [[.25,.32,0xf2e9ff],[.84,.23,0xbc8b71],[1.00,.192,0xe2cddf]]){const o=new T.Mesh(new T.SphereGeometry(r,18,14),material(col));o.position.y=y;professor.add(o);}
+for(const z of [0,-3.4,-5.8,-9.5,-13.3])lamp(0,z,0xfcf3dc);
+for(const x of [-4.32,4.32]){
+ box(x,1.68,-11.1,.22,3.38,7.9,stucco,true);
+ for(let i=0;i<6;i++){
+  const z=-8.4-i*.77;box(x*.86,.91,z,.56,1.78,.67,i%3===0?'teal':'trim',true);box(x*.79,1.04,z,.06,.39,.07,white);
+ }
+}
+label('SCHOOL EXIT  ↓',0,2.59,-14.85,undefined,undefined,2.6);
+for(const x of [-3.4,3.4])box(x,1.42,-15,3.9,2.85,.20,stucco,true);
+box(0,2.72,-15,2.7,.55,.35,'wood');
+function tree(x,z,s=1){
+ box(x,.72*s,z,.22*s,1.44*s,.22*s,'wood',true);
+ sphere(x,1.73*s,z,.71*s,mats.green);sphere(x+.41*s,1.58*s,z+.09,.51*s,mats.green);sphere(x-.29*s,1.56*s,z-.12,.49*s,grass);
+}
+for(const z of [-16.8,-20.5,-23.2])for(const x of [-5.2,5.2]){
+ tree(x,z,1.15);box(x*.69,.30,z,1.65,.13,.49,'wood',true);box(x*.69,.62,z+.22,1.65,.36,.09,'wood');
+ for(let j=0;j<3;j++){sphere(x*.91+j*.38,.16,z+1.05,.23,grass);sphere(x*.91+j*.38,.32,z+1.05,.082,j%2?pink:amber);}
+}
+new GLTFLoader().load('School-Arch.glb',a=>{
+ const o=a.scene;o.position.set(0,0,-22.25);o.scale.setScalar(.79);scene.add(o);
+},undefined,()=>{label('SCHOOL GARDEN',0,1.7,-21.9,undefined,undefined,2.45);});
+label('W  79  ST   /   CROSSING',0,3.15,-28.7,undefined,undefined,3.9);
+// City skyline and street-level details stay readable from shoe height.
+for(const side of [-1,1])for(let i=0;i<5;i++){
+ const x=side*(i%2===0?10.1:11.1),z=-26.5-i*5.65,h=5+(i*3%7),w=3.6;
+ const facade=material([0xd6977d,0xc47d69,0xe1b088,0xb8a3b4,0xd7bca3][(i+(side>0?2:0))%5]);
+ box(x,h/2,z,w,h,4.6,facade,true);box(x,h+.08,z,w+.22,.20,4.75,white);
+ for(let j=0;j<Math.min(6,Math.floor(h/1.04));j++)for(let col=-1;col<=1;col++){
+  box(x-side*(w/2+.018),.92+j*1.01,z+col*1.14,.055,.52,.65,'trim');
+  box(x-side*(w/2+.062),.92+j*1.01,z+col*1.14,.045,.39,.52,j%2?amber:'teal');
+ }
+ box(x-side*2.06,.18,z,1.0,.34,1.34,'trim',true);
+ if(i%2===0)for(let j=0;j<4;j++)box(x-side*1.96,1.55+j*1.14,z-.82,.52,.08,1.01,'trim');
+}
+for(let i=0;i<10;i++){
+ const x=-20+i*4.4,h=7+((i*7)%11);
+ box(x,h/2,-54-i%3*3.2,3.25,h,2.5,material(i%2?0x91aebc:0xb4bac8));
+ if(i%3===0)box(x,h+.65,-54-i%3*3.2,.13,1.42,.13,'trim');
+}
+for(const x of [-6.8,6.8])for(const z of [-26.5,-40.5,-46.6]){tree(x,z,.87);box(x*.75,1.12,z,.13,2.24,.13,'trim');sphere(x*.75,2.26,z,.19,amber);}
+function taxi(x,z){
+ box(x,.39,z,1.75,.57,3.14,amber,true);box(x,.80,z-.12,1.31,.35,1.58,'trim');box(x,1.02,z,.51,.15,.40,white);
+ for(const a of [-.89,.89])for(const b of [-.83,.83])sphere(x+a,.25,z+b,.214,mats.trim);
+}
+taxi(5.4,-34.3);taxi(-6.1,-35.4);
+for(let i=0;i<3;i++)box(0,.019,-26-i*1.32,.20,.026,.36,'gold');
+box(-3.48,.16,-30.18,1.24,.28,1.12,'trim');
+for(let i=0;i<6;i++)box(-3.91+i*.17,.311,-30.17,.063,.018,.82,'teal');
+label('AIR VENT',-3.48,1.03,-30.23,undefined,undefined,1.55);
+label('PARK RESEARCH KIOSK',.90,2.45,-45.1,undefined,undefined,3.56);
+box(.90,2.47,-45.47,4.54,.22,2.65,'wood');box(.9,.42,-45.4,4.16,.80,2.25,'wood');
+for(const x of [-1.07,2.87])for(const z of [-44.37,-46.43])box(x,1.31,z,.16,2.49,.16,'trim');
+const professor=new T.Group();professor.position.set(.60,.02,-44);scene.add(professor);
+for(const [y,r,col] of [[.39,.36,0xf2e9ff],[.98,.25,0xbc8b71],[1.14,.205,0xe2cddf]]){const o=new T.Mesh(new T.SphereGeometry(r,18,14),material(col));o.position.y=y;professor.add(o);}
 const locals=[
- {x:-1.8,z:-3.2,reply:"Fe: To open the lab door, bridge the contacts with something that conducts electricity. I'm staying here with the lab equipment."},
- {x:1.53,z:-11.2,reply:"Ne: I'm a gas. I move with the air, but the route ahead is too narrow for a solid. Try the duct."},
- {x:-1.53,z:-18.4,reply:"C: I'm graphite, the form of carbon in pencil cores. If you need a visible mark, I can show you how."}
+ {x:-1.68,z:-3.2,sym:'Fe',reply:"Fe: Class is over, but Professor Sen went outside. The classroom door goes to the locker hall."},
+ {x:1.72,z:-12.42,sym:'Ne',reply:"Ne: The garden leads to the city. If you see an air vent near the crossing, a gas shift can catch the airflow."},
+ {x:-2.68,z:-20.05,sym:'C',reply:"Graphite: Follow the crossing to the park kiosk. The tall people don’t see how tiny you are. Watch their feet or take the vent."}
 ];
 const critterMixers=[];
-for(const [i,n] of locals.entries()){
- const sym=['Fe','Ne','C'][i];
- new GLTFLoader().load('mascots/'+sym+'.glb',asset=>{
-  const local=asset.scene;
-  local.name=sym+' resident';local.position.set(n.x,0,n.z);
-  local.scale.setScalar(.55);local.rotation.y=i===1?-.34:.48;scene.add(local);
-  if(asset.animations.length){
-   const mix=new T.AnimationMixer(local);
-   mix.clipAction(asset.animations[0]).play();
-   critterMixers.push(mix);
-  }
- },undefined,()=>sphere(n.x,.42,n.z,.23,material(forms[sym].color)));
- label(sym+' · TALK',n.x,1.29,n.z+.12,undefined,undefined,.90);
+for(const n of locals){
+ new GLTFLoader().load('mascots/'+n.sym+'.glb',asset=>{
+  const local=asset.scene;local.position.set(n.x,0,n.z);local.name=n.sym+' resident';local.scale.setScalar(.56);local.rotation.y=.43;scene.add(local);
+  if(asset.animations.length){const mix=new T.AnimationMixer(local);mix.clipAction(asset.animations[0]).play();critterMixers.push(mix);}
+ },undefined,()=>sphere(n.x,.42,n.z,.23,material(forms[n.sym].color)));
+ label(n.sym+' · TALK',n.x,1.29,n.z+.12,undefined,undefined,.90);
 }
-for(const side of [-1,1]){
- for(const z of [-4,-11,-17]){
-  sphere(side*4.61,1.91,z,.117,mats.gold);
-  sphere(side*4.66,1.65,z-.19,.092,mats.teal);
+const walkers=[];
+for(let i=0;i<3;i++){
+ const g=new T.Group(),m=material([0x7d5267,0x537d88,0x5773a7][i]),skin=material([0xcf967d,0xaa735d,0xe6b395][i]);
+ function part(w,h,d,mat,x,y,z){const o=new T.Mesh(new RoundedBoxGeometry(w,h,d,2,Math.min(w,h,d)*.18),mat);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;}
+ part(.78,1.13,.51,m,0,1.9,0);part(.49,.57,.49,skin,0,2.75,0);part(.51,.29,.51,m,0,3.02,0);
+ const feet=[];
+ for(const side of [-1,1]){
+  part(.28,1.03,.31,m,side*.22,.74,0);feet.push(part(.34,.23,.68,mats.trim,side*.22,.13,-.12));
  }
- for(const z of [-23.4,-27]){
-  box(side*4.64,.22,z,.25,.46,3.7,'wood',true);
-  for(let j=0;j<3;j++){
-   const y=.40+(j%2)*.17;
-   sphere(side*(3.3+j*.46),y,z-.35+j*.30,.22,mats.green);
-   sphere(side*(3.3+j*.46),y+.19,z-.35+j*.30,.081,j%2?mats.rust:mats.gold);
+ g.position.z=-32.4-i*1.55;g.scale.setScalar(1.58);scene.add(g);
+ walkers.push({g,feet,z:g.position.z,phase:i*3.7,frequency:.49+i*.06});
+}
+let route='school', hitUntil=0, bumps=0, ventUsed=false, travelled=false;
+function currentArea(z){return z>-7.1?0:z>-15?1:z>-24?2:z>-37.7?3:4;}
+const areaNames=['01 · CLASSROOM','02 · LOCKER HALL','03 · SCHOOL GARDEN','04 · W 79TH STREET','05 · PARK KIOSK'];
+const objectives=['Leave the classroom through the open doorway.','Follow the locker hall to the school exit.','Explore the garden and find the street crossing.','Cross the street. Watch the giant footsteps or use the air vent.','Find Professor Sen under the park kiosk.'];
+function updateCrossing(now){
+ const t=now/1000;
+ for(const w of walkers){
+  const phase=t*w.frequency+w.phase;
+  w.g.position.x=Math.sin(phase)*4.35;
+  w.g.rotation.y=Math.cos(phase)>0?Math.PI/2:-Math.PI/2;
+  for(const [i,f] of w.feet.entries()){f.position.z=Math.sin(t*7+i*Math.PI)*.27;f.position.y=.13+.13*Math.max(0,Math.sin(t*7+i*Math.PI));}
+  if(live&&!finished&&!$('cards').open&&now>hitUntil&&Math.abs(pos.z-w.z)<.45&&Math.abs(pos.x-w.g.position.x)<.51){
+   bumps++;hitUntil=now+1450;pos.z=-30.0;pos.x=Math.min(4.4,Math.max(-4.4,pos.x));keys.clear();
+   show('A footstep knocked you back to the curb. Wait for a gap or use the vent.');
   }
  }
 }
-box(0,.32,-28.45,9.35,.64,.30,'wood',true);
-for(let x=-4.5;x<=4.5;x+=.90)box(x,.55,-28.42,.14,.74,.18,'trim');
 let used=new Set(), expires=0, starting='Fe', seconds=-1;
 const SHIFT_MS=28000;
 let pos=new T.Vector3(0,0,0),yaw=0,pitch=0,keys=new Set(),form='Fe',stage=0,live=false,finished=false,last=performance.now(),notice=0;
-const initialGoal='Open the lab exit. Look for the circuit.';
+const initialGoal=objectives[0];
 const cardNames=Object.keys(forms);
 function show(msg){$('msg').textContent=msg;notice=performance.now()+5200;}
 function ui(){
@@ -118,7 +179,7 @@ function ui(){
    const spent=used.has(b.dataset.form);b.disabled=spent;
    b.querySelector('em').textContent=spent?'USED':'';
  }
- $('area').textContent=['01 Â· THE LAB','02 Â· AIR DUCT','03 Â· COURTYARD','04 Â· PROFESSOR SEN'][stage];
+ $('area').textContent=areaNames[stage];
  for(const o of $('forms').children)o.setAttribute('aria-pressed',String(o.dataset.form===form));
 }
 function updateTime(){
@@ -127,26 +188,26 @@ function updateTime(){
 }
 function reset(){
  pos.set(0,0,0);yaw=pitch=0;stage=0;finished=false;starting=cardNames[Math.floor(Math.random()*cardNames.length)];form=starting;
- used.clear();expires=0;keys.clear();$('goal').textContent=initialGoal;ui();show('You woke as '+forms[form].name+'. Talk to the locals before spending a shift.');
+ used.clear();expires=0;keys.clear();bumps=0;ventUsed=false;route='school';hitUntil=0;travelled=false;
+ $('goal').textContent=initialGoal;ui();show('You woke as '+forms[form].name+'. Step out into the locker hall.');
 }
 function fail(msg){
  finished=true;keys.clear();if($('cards').open)$('cards').close();
  $('intro').textContent=msg+' Restart the run to get all three shifts back.';$('begin').textContent='Restart run';$('start').showModal();
 }
-function near(g){return Math.abs(pos.x)<1.75&&Math.abs(pos.z-g.z)<1.65;}
 function interact(){
  if(!live||$('cards').open||finished)return;
- const g=gates[stage];
- if(g&&near(g)){
-  if(form!==g.need){if(used.has(g.need))fail('This gate needs '+forms[g.need].name+', a shift you already spent.');else show(g.hint);return;}
-  stage++;$('goal').textContent=g.objective;ui();show(g.done);return;
+ if(Math.hypot(pos.x-.60,pos.z+44)<2.2){
+  if(!travelled){show('Meet Professor Sen by following the street and garden path.');return;}
+  finished=true;keys.clear();$('intro').textContent='Professor Sen got you back to human form. You reached her '+(ventUsed?'by catching the vent’s airflow.':'by finding a gap between footsteps.')+(bumps?' A few big footsteps did not stop you.':' Great timing.');$('begin').textContent='Play again';$('start').showModal();return;
  }
- if(stage===3&&pos.distanceTo(new T.Vector3(0,0,-26))<2.5){
-  finished=true;keys.clear();$('intro').textContent='Professor Sen found you. You used a conducting metal, a gas, and graphite from the same watch. Youâ€™re human again.';$('begin').textContent='Play again';$('start').showModal();return;
+ if(Math.hypot(pos.x+3.48,pos.z+30.18)<1.6){
+  if(form!=='Ne'){show('Air rushes out of this vent. A gas form could go with the airflow.');return;}
+  ventUsed=true;travelled=true;route='vent';pos.x=-3.4;pos.z=-38.1;show('The airflow carries you safely over the crossing.');return;
  }
- const n=locals.find(n=>Math.hypot(pos.x-n.x,pos.z-n.z)<2.3);
+ const n=locals.find(n=>Math.hypot(pos.x-n.x,pos.z-n.z)<2.15);
  if(n){show(n.reply);return;}
- show('Walk up to the next marker, then interact.');
+ show(stage===3?'Look for a gap between the giant feet or find the air vent.':'Walk up to a character with a TALK sign.');
 }
 function watch(){
  if(!live||finished)return;
@@ -178,9 +239,9 @@ canvas.onpointerdown=e=>{drag=[e.pointerId,e.clientX,e.clientY];canvas.setPointe
 canvas.onpointermove=e=>{if(!drag||drag[0]!==e.pointerId)return;yaw-=(e.clientX-drag[1])*.006;pitch=Math.max(-.55,Math.min(.55,pitch-(e.clientY-drag[2])*.006));drag=[e.pointerId,e.clientX,e.clientY];};
 for(const t of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(t,()=>{drag=null;});
 function allowed(x,z){
- if(x< -4.55||x>4.55||z>2.15||z< -28.3)return false;
- if(solid.some(([a,b,c,d])=>x>a-.16&&x<b+.16&&z>c-.16&&z<d+.16))return false;
- return !gates.some((g,i)=>i>=stage&&Math.abs(z-g.z)<.38);
+ const width=z>-7.40?4.69:z>-15.12?4.08:z>-24?7.77:8.12;
+ if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>width||z>2.15||z< -49)return false;
+ return !solid.some(([a,b,c,d])=>x>a-.14&&x<b+.14&&z>c-.14&&z<d+.14);
 }
 function size(){
  const v=window.visualViewport;
@@ -210,8 +271,11 @@ function frame(now){
  }
  if(live&&!finished)updateTime();
  if(notice&&now>notice){$('msg').textContent='';notice=0;}
- for(const [i,g] of gates.entries())g.mesh.position.y=T.MathUtils.lerp(g.mesh.position.y,i<stage?4.2:1.28,dt*5);
- for(const o of scene.children)if(o.userData.gate)o.position.y=o.userData.gate.mesh.position.y-.01;
+ const next=currentArea(pos.z);
+ if(stage!==next){stage=next;ui();$('goal').textContent=objectives[stage];}
+ if(pos.z<-37.7&&!travelled){travelled=true;route='crosswalk';}
+ updateCrossing(now);
+
  camera.position.set(pos.x,form==='Ne'?.80:.64,pos.z);camera.rotation.set(pitch,yaw,0,'YXZ');
  for(const mixer of critterMixers)mixer.update(dt*.55);
  renderer.render(scene,camera);requestAnimationFrame(frame);
